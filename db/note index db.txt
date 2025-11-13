@@ -1,0 +1,112 @@
+/* --- 1. Untuk Mempercepat Dashboard (get_dashboard_stats.php) --- */
+
+/* Mempercepat: SUM(hpp * (toko + gudang)) */
+ALTER TABLE `barang` ADD INDEX `idx_kpi_dashboard` (hpp, toko, gudang);
+
+/* Mempercepat: COUNT() WHERE stok = 0 */
+ALTER TABLE `barang` ADD INDEX `idx_stok_habis` (toko, gudang);
+
+/* Mempercepat: GROUP BY kelas_abc */
+ALTER TABLE `barang` ADD INDEX `idx_kelas_abc` (kelas_abc);
+
+/* Mempercepat: COUNT() selisih opname */
+/* (Tabel ini dari instal_tabel.php, pastikan sudah ada) */
+ALTER TABLE `log_opname` ADD INDEX `idx_status_selisih` (status, selisih);
+
+
+/* --- 2. Untuk Mempercepat Kalkulasi ROP/Planner (calculate_barang.php) --- */
+
+/* Mempercepat JOIN antara jual (penjualan) dan jual_detail (itempenjualan) */
+/* Ini SANGAT PENTING untuk 80rb barang */
+
+ALTER TABLE `jual_detail` ADD INDEX `idx_kode_barang` (kode_barang);
+ALTER TABLE `jual` ADD INDEX `idx_tanggal` (tanggal);
+
+/* (Tabel `jual` dan `jual_detail` Anda di dbtoko.sql mungkin sudah punya PRIMARY KEY, 
+   tapi menambahkan ini akan sangat membantu query TANGGAL) */
+
+
+/* --- 3. Untuk Mempercepat Filter (Master Barang, ROP Monitor) --- */
+ALTER TABLE `barang` ADD INDEX `idx_kategori_golongan` (kategori, golongan);
+ALTER TABLE `barang` ADD INDEX `idx_supplier` (supplier);
+
+
+-- Indeks WAJIB untuk tabel BARANG
+ALTER TABLE `barang` 
+    ADD INDEX `idx_kode` (`kode`),
+    ADD INDEX `idx_kategori` (`kategori`),
+    ADD INDEX `idx_supplier` (`supplier`),
+    ADD INDEX `idx_abc` (`abc_class`);
+
+-- Indeks WAJIB untuk tabel LOG_OPNAME (Sangat Penting untuk Dashboard)
+ALTER TABLE `log_opname` 
+    ADD INDEX `idx_user_cek` (`id_user_cek`),
+    ADD INDEX `idx_waktu` (`waktu_cek`),
+    ADD INDEX `idx_sesi` (`sesi_opname_id`),
+    ADD INDEX `idx_kode_barang` (`kode_barang`);
+
+-- Indeks untuk tabel lain (Asumsi nama tabel)
+-- Jika Anda punya tabel 'penjualan' atau 'transaksi', ini SANGAT PENTING
+-- ALTER TABLE `transaksi_penjualan` 
+--    ADD INDEX `idx_tgl_transaksi` (`tanggal_transaksi`),
+--    ADD INDEX `idx_kode_barang_transaksi` (`kode_barang`);
+
+/* * PERBAIKAN #1: Untuk Dashboard Karyawan yang lambat.
+ * Ini membuat index gabungan untuk query "WHERE id_user_cek = ? AND tanggal_cek = ?"
+ */
+ALTER TABLE `log_opname` 
+ADD INDEX `idx_user_tanggal` (`id_user_cek`, `tanggal_cek`);
+
+/* * PERBAIKAN #2: Untuk 'rop_monitor' & 'analisis_abc' yang lambat.
+ * Ini mengoptimalkan JOIN dan GROUP BY antara 'itempenjualan' dan 'penjualan'.
+ * Kita utamakan 'kode_barang' (untuk GROUP BY) lalu 'kode' (untuk JOIN).
+ */
+ALTER TABLE `itempenjualan` 
+ADD INDEX `idx_barang_kode` (`kode_barang`, `kode`);
+
+yang benar
+/* 1. PERBAIKAN Dashboard Karyawan */
+/* Ini masih sama dan WAJIB untuk mempercepat query 'get_dashboard_stats.php' */
+ALTER TABLE `log_opname` 
+ADD INDEX `idx_user_tanggal` (`id_user_cek`, `tanggal_cek`);
+
+
+/* 2. PERBAIKAN ROP Monitor (Tabel itempenjualan) */
+/* Ini adalah index gabungan untuk query ROP yang baru saja kita perbaiki */
+ALTER TABLE `itempenjualan` 
+ADD INDEX `idx_barang_kode` (`kode_barang`, `kode`);
+
+
+/* 3. PERBAIKAN Analisis ABC (Tabel barang) */
+/* Ini masih sama dan WAJIB untuk mempercepat kalkulasi ABC */
+ALTER TABLE `barang` 
+ADD INDEX `idx_hpp_stok` (`hpp`, `toko`, `gudang`);
+
+/* 1. Hapus index lama di 'barang' (jika ada) */
+/* Kita ganti dengan index yang lebih spesifik */
+
+ALTER TABLE `barang` DROP INDEX `idx_hpp_stok`;
+
+
+/* 2. Buat index baru yang lebih efisien untuk 'analisis_abc' */
+/* Ini akan mempercepat: WHERE hpp > 0 */
+
+ALTER TABLE `barang` ADD INDEX `idx_hpp` (`hpp`);
+
+
+/* 3. Pastikan index untuk ROP sudah ada (WAJIB) */
+/* Ini mempercepat: JOIN ... WHERE ip.kode_barang = ? */
+
+ALTER TABLE `itempenjualan` ADD INDEX `idx_barang_kode` (`kode_barang`, `kode`);
+
+/* 1. Untuk Dashboard Karyawan (Seharusnya sudah ada) */
+ALTER TABLE `log_opname` 
+ADD INDEX IF NOT EXISTS `idx_user_tanggal` (`id_user_cek`, `tanggal_cek`);
+
+/* 2. Untuk ROP Monitor (WAJIB untuk query bulk) */
+ALTER TABLE `itempenjualan` 
+ADD INDEX IF NOT EXISTS `idx_barang_kode` (`kode_barang`, `kode`);
+
+/* 3. Untuk Analisis ABC (WAJIB) */
+ALTER TABLE `barang` 
+ADD INDEX IF NOT EXISTS `idx_hpp` (`hpp`);

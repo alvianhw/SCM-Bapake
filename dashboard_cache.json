@@ -1,0 +1,70 @@
+{
+    "success": true,
+    "data": {
+        "type": "admin",
+        "admin_data": {
+            "kpi": {
+                "total_nilai_inventaris": 4553561987.4,
+                "item_stock_out": 2562,
+                "selisih_opname": 142570479,
+                "total_sku": 7904
+            },
+            "charts": {
+                "abc_value": {
+                    "A": 3627360146.89,
+                    "B": 694761484.06,
+                    "C": 231440356.44,
+                    "Lainnya": 0
+                },
+                "abc_count": {
+                    "A": 1180,
+                    "B": 1692,
+                    "C": 2419,
+                    "Lainnya": 0
+                }
+            },
+            "tables": {
+                "top_valuable": [
+                    {
+                        "nama": "NITREA UREA PRIL 50 KG",
+                        "stok": "385.00",
+                        "nilai": "150150000.00"
+                    },
+                    {
+                        "nama": "PAK TANI 15-15-15 50KG",
+                        "stok": "268.00",
+                        "nilai": "109880000.00"
+                    },
+                    {
+                        "nama": "MUTIARA 16-16-16",
+                        "stok": "132.00",
+                        "nilai": "98340000.00"
+                    },
+                    {
+                        "nama": "MEROKE KCL MOP 50 KG",
+                        "stok": "160.00",
+                        "nilai": "68800000.00"
+                    },
+                    {
+                        "nama": "SENG METAL GEL BESAR BIRU",
+                        "stok": "1870.00",
+                        "nilai": "55072472.40"
+                    }
+                ],
+                "top_stock_out_ab": [
+                    {
+                        "nama": "BIAYA TRANSPORTASI",
+                        "kelas_abc": "A",
+                        "supplier_nama": "HASIL GUNA"
+                    },
+                    {
+                        "nama": "SEMEN GRESIK 50 KG",
+                        "kelas_abc": "A",
+                        "supplier_nama": "SUMBER SARI NUSANTARA"
+                    }
+                ]
+            }
+        }
+    },
+    "last_updated": "2025-11-07 11:27:02"
+}
